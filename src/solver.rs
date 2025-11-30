@@ -143,7 +143,6 @@ pub fn backtracking(
 /// Scan through each unit until one with just two empty cells is found, then check every cell for any violation on one entry so that the cell can be filled in with the other entry, while the other cell can be filled in with this entry.
 /// This is an adaptive algorithm that "learns" from previous iterations; hence, a higher number of `rounds` can result in more cells solved.
 pub fn couple_candidates(
-    (handle, thread): (&mut RaylibHandle, &RaylibThread),
     rounds: Option<u8>,
     grid: &mut grid::Grid,
 ) -> bool {
@@ -161,9 +160,9 @@ pub fn couple_candidates(
         progress = false;
         println!("** CC ** Starting round {pass:02}");
         for i in 0u8..9u8 {
-            progress |= resolve_unit_couples((handle, thread), tile::UnitType::Block, i, grid)
-                | resolve_unit_couples((handle, thread), tile::UnitType::Col, i, grid)
-                | resolve_unit_couples((handle, thread), tile::UnitType::Row, i, grid);
+            progress |= resolve_unit_couples(tile::UnitType::Block, i, grid)
+                | resolve_unit_couples(tile::UnitType::Col, i, grid)
+                | resolve_unit_couples(tile::UnitType::Row, i, grid);
             // leave `progress` untouched until some progress is made
         }
     }
@@ -176,7 +175,6 @@ pub fn couple_candidates(
 }
 
 fn resolve_unit_couples(
-    (handle, thread): (&mut RaylibHandle, &RaylibThread),
     loc: tile::UnitType,
     n: u8,
     grid: &mut grid::Grid,
@@ -283,7 +281,6 @@ fn resolve_unit_couples(
     }
     if done {
         return resolve_couple_candidates( // call the function with the collected data
-            (handle, thread),
             unit,
             coord,
             (possible.0.z, possible.1.z),
@@ -298,7 +295,6 @@ fn resolve_unit_couples(
 }
 
 fn resolve_couple_candidates(
-    (handle, thread): (&mut RaylibHandle, &RaylibThread),
     unit: [tile::UnitType; 3],
     coord: [(u8, u8); 3],
     zcoord: (u8, u8),
@@ -417,7 +413,7 @@ pub fn lrc(
         if !progress {
             return false;
         }
-        if lpn((handle, thread), rounds, grid) {
+        if lpn(rounds, grid) {
             println!("!! LRC !! Solved in {pass} passes");
             return true;
         };
@@ -480,8 +476,8 @@ pub fn lrc(
     //resolve_couples((handle, thread), grid);
     ui::draw_tiles(&mut handle.begin_drawing(&thread), grid);
     if !grid.is_full() {
-        if !lpn((handle, thread), None, grid) // one last round of LPN to see if there are any leftovers
-        && !couple_candidates((handle, thread), None, grid) { // one last round of CC to see if there are any leftovers
+        if !lpn(None, grid) // one last round of LPN to see if there are any leftovers
+        && !couple_candidates(None, grid) { // one last round of CC to see if there are any leftovers
             return false;
         }
     }
@@ -495,7 +491,6 @@ pub fn lrc(
 /// Solve a sudoku grid by iterating through each cell and filling those with one possible candidate only right away.
 /// This is an adaptive algorithm that "learns" from previous iterations; hence, a higher number of `rounds` can result in more cells solved.
 pub fn lpn(
-    (handle, thread): (&mut RaylibHandle, &RaylibThread),
     rounds: Option<u8>,
     grid: &mut grid::Grid,
 ) -> bool {

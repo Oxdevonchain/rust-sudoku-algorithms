@@ -12,7 +12,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() == 1 {
         eprintln!(
-            "sudoku solver, v0.1\nUsage: {} <file> [options]\n\n\tfile: path to a sudoku file in SDK format\n\toptions: can include the following flags:\n\t\t-f: suppress UI refresh (increase in solving speed)\n\t\t-s: suppress logging (increase in solving speed)",
+            "sudoku solver, v0.1\nUsage: {} <file> [options]\n\n\tfile: path to a sudoku file in SDK format\n\toptions: can include the following flags:\n\t\t-f: suppress UI refresh (increase in solving speed)\n\t\t-s: suppress logging (increase in solving speed)\n\t\t-l: use linear resolution (it may or may not produce a solving speed increase)",
             args[0]
         );
         return;
